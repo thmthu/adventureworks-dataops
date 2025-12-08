@@ -12,15 +12,10 @@ ENV/
 # DBT
 dbt/target/
 dbt/dbt_packages/
-dbt/logs/
-dbt/.user.yml
-dbt/profiles.yml
+
 
 # Airflow
-airflow/logs/
-airflow/airflow.db
-airflow/airflow-webserver.pid
-airflow/unittests.cfg
+
 
 # Docker
 *.log
@@ -41,4 +36,3 @@ Thumbs.db
 
 # Backups
 backup/
-*.bak
