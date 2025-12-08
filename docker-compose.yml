@@ -14,21 +14,6 @@ services:
     networks:
       - dbt_airflow_network
 
-  postgres:
-    image: postgres:13
-    environment:
-      - POSTGRES_USER=airflow
-      - POSTGRES_PASSWORD=airflow
-      - POSTGRES_DB=airflow
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "airflow"]
-      interval: 5s
-      retries: 5
-    networks:
-      - dbt_airflow_network
-
   airflow-webserver:
     build:
       context: ./airflow
@@ -82,7 +67,7 @@ services:
       - sqlserver
     volumes:
       - ./dbt:/usr/app/dbt
-    command: tail -f /dev/null  # Keep container running
+    command: tail -f /dev/null 
     networks:
       - dbt_airflow_network
 
