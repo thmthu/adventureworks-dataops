@@ -1,21 +1,197 @@
 version: 2
 
 sources:
-  - name: raw
-    database: AdventureWorks2014
-    schema: dbo
+  - name: adventureworks
+    description: "AdventureWorks 2014 source database"
+    database: "{{ var('source_database') }}"
+    schema: Sales
+    
+    # Source freshness configuration
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+    
+    loaded_at_field: ModifiedDate
+    
     tables:
-      - name: Customer
-        description: "Raw customer data from AdventureWorks"
-      - name: Person
-        description: "Raw person data from AdventureWorks"
       - name: SalesOrderHeader
-        description: "Raw sales order header data from AdventureWorks"
+        description: "Sales order header information"
+        columns:
+          - name: SalesOrderID
+            description: "Primary key for SalesOrderHeader records"
+            tests:
+              - unique
+              - not_null
+          - name: OrderDate
+            description: "Date the order was placed"
+            tests:
+              - not_null
+          - name: CustomerID
+            description: "Customer identification number"
+            tests:
+              - not_null
+          - name: SubTotal
+            description: "Sales subtotal before tax and freight"
+          - name: TaxAmt
+            description: "Tax amount"
+          - name: Freight
+            description: "Shipping cost"
+          - name: TotalDue
+            description: "Total due amount"
+          - name: Status
+            description: "Order status: 1=In process, 2=Approved, 3=Backordered, 4=Rejected, 5=Shipped, 6=Cancelled"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+            
       - name: SalesOrderDetail
-        description: "Raw sales order detail data from AdventureWorks"
+        description: "Individual products associated with a specific sales order"
+        columns:
+          - name: SalesOrderID
+            description: "Primary key, foreign key to SalesOrderHeader"
+            tests:
+              - not_null
+          - name: SalesOrderDetailID
+            description: "Primary key for order line items"
+            tests:
+              - unique
+              - not_null
+          - name: ProductID
+            description: "Product identification number"
+            tests:
+              - not_null
+          - name: OrderQty
+            description: "Quantity ordered"
+            tests:
+              - not_null
+          - name: UnitPrice
+            description: "Selling price per unit"
+          - name: UnitPriceDiscount
+            description: "Discount percentage"
+          - name: LineTotal
+            description: "Per product subtotal"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+            
+      - name: Customer
+        description: "Customer information"
+        columns:
+          - name: CustomerID
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: PersonID
+            description: "Foreign key to Person table"
+          - name: StoreID
+            description: "Foreign key to Store table"
+          - name: TerritoryID
+            description: "ID of the territory the customer is in"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+
+  - name: adventureworks_person
+    description: "Person and contact information"
+    database: "{{ var('source_database') }}"
+    schema: Person
+    
+    tables:
+      - name: Person
+        description: "Human beings involved with the company"
+        columns:
+          - name: BusinessEntityID
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: PersonType
+            description: "Type of person: SC=Store Contact, IN=Individual, SP=Sales Person, EM=Employee"
+          - name: FirstName
+            description: "First name of the person"
+            tests:
+              - not_null
+          - name: MiddleName
+            description: "Middle name or initial"
+          - name: LastName
+            description: "Last name of the person"
+            tests:
+              - not_null
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+            
+      - name: Address
+        description: "Street address information"
+        columns:
+          - name: AddressID
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: AddressLine1
+            description: "First street address line"
+          - name: City
+            description: "City name"
+          - name: StateProvinceID
+            description: "State or province ID"
+          - name: PostalCode
+            description: "Postal code"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+
+  - name: adventureworks_production
+    description: "Product information"
+    database: "{{ var('source_database') }}"
+    schema: Production
+    
+    tables:
       - name: Product
-        description: "Raw product data from AdventureWorks"
+        description: "Products sold or used in manufacturing"
+        columns:
+          - name: ProductID
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: Name
+            description: "Product name"
+            tests:
+              - not_null
+          - name: ProductNumber
+            description: "Unique product identification number"
+          - name: Color
+            description: "Product color"
+          - name: StandardCost
+            description: "Standard cost of the product"
+          - name: ListPrice
+            description: "Selling price"
+          - name: ProductSubcategoryID
+            description: "Product subcategory ID"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+            
       - name: ProductCategory
-        description: "Raw product category data from AdventureWorks"
+        description: "High-level product categorization"
+        columns:
+          - name: ProductCategoryID
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: Name
+            description: "Category name"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
+            
       - name: ProductSubcategory
-        description: "Raw product subcategory data from AdventureWorks" 
+        description: "Product subcategories"
+        columns:
+          - name: ProductSubcategoryID
+            description: "Primary key"
+            tests:
+              - unique
+              - not_null
+          - name: ProductCategoryID
+            description: "Foreign key to ProductCategory"
+          - name: Name
+            description: "Subcategory name"
+          - name: ModifiedDate
+            description: "Last modified timestamp"
